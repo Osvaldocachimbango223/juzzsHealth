@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | JuzzsHealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page" data-page="auth">
+  <header class="site-header auth-header">
+    <a class="brand" href="index.html"><span class="brand-mark">J<span>+</span></span><span>JuzzsHealth<small>Conhecimento que aproxima.</small></span></a>
+    <a class="back-home" href="index.html">← Voltar ao início</a>
+  </header>
+  <main class="auth-layout">
+    <section class="auth-intro">
+      <span class="eyebrow light">BEM-VINDO À JUZZSHEALTH</span>
+      <h1>O conhecimento cresce quando é partilhado.</h1>
+      <p>Entra na comunidade e participa em discussões, partilha artigos e aprende com outros estudantes e profissionais de saúde.</p>
+      <div class="auth-points"><span>✓ Discussão colaborativa</span><span>✓ Partilha de conhecimento</span><span>✓ Aprendizagem contínua</span></div>
+    </section>
+    <section class="auth-card">
+      <div class="auth-switch" role="tablist">
+        <button id="tabLogin" class="auth-tab active" type="button">Entrar</button>
+        <button id="tabRegister" class="auth-tab" type="button">Criar conta</button>
+      </div>
+      <div id="loginPanel">
+        <span class="eyebrow">A TUA COMUNIDADE</span><h2>Bem-vindo de volta.</h2><p class="muted">Introduz os teus dados para continuar.</p>
+        <form id="loginForm">
+          <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" required placeholder="exemplo@email.com">
+          <label for="loginPassword">Palavra-passe</label><input id="loginPassword" type="password" autocomplete="current-password" required placeholder="A tua palavra-passe">
+          <p class="form-error" id="loginError" role="alert"></p>
+          <button class="btn btn-primary btn-full" type="submit">Entrar na plataforma <span>→</span></button>
+        </form>
+      </div>
+      <div id="registerPanel" hidden>
+        <span class="eyebrow">JUNTA-TE A NÓS</span><h2>Cria a tua conta.</h2><p class="muted">Preenche os dados para fazer parte da comunidade.</p>
+        <form id="registerForm">
+          <label for="regName">Nome completo</label><input id="regName" type="text" autocomplete="name" required placeholder="O teu nome">
+          <label for="regRole">Tipo de perfil</label><select id="regRole" required><option value="estudante">Estudante</option><option value="profissional">Profissional de saúde</option></select>
+          <label for="regInstitution">Instituição ou especialidade</label><input id="regInstitution" type="text" placeholder="Opcional">
+          <label for="regEmail">Email</label><input id="regEmail" type="email" autocomplete="email" required placeholder="exemplo@email.com">
+          <label for="regPassword">Palavra-passe (mínimo 8 caracteres)</label><input id="regPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Pelo menos 8 caracteres">
+          <p class="form-error" id="registerError" role="alert"></p>
+          <button class="btn btn-primary btn-full" type="submit">Criar conta <span>→</span></button>
+        </form>
+      </div>
+      <div id="setupPanel" hidden>
+        <span class="eyebrow">CONFIGURAÇÃO INICIAL</span><h2>Criar administrador principal.</h2>
+        <p class="muted">Ainda não existe administrador nesta instalação. Cria a primeira conta administrativa para configurar a plataforma.</p>
+        <form id="setupAdminForm">
+          <label for="setupName">Nome completo</label><input id="setupName" name="name" required>
+          <label for="setupEmail">Email administrativo</label><input id="setupEmail" name="email" type="email" required>
+          <label for="setupPassword">Palavra-passe (mínimo 10 caracteres)</label><input id="setupPassword" name="password" type="password" minlength="10" required>
+          <p class="form-error" id="setupError" role="alert"></p>
+          <button class="btn btn-primary btn-full" type="submit">Criar administrador principal</button>
+        </form>
+      </div>
+      <p class="auth-footnote">Protótipo local: os dados ficam neste navegador. A criação inicial só aparece enquanto não existir administrador. Não uses palavras-passe reais. Esta proteção não substitui autenticação no servidor.</p>
+    </section>
+  </main>
+  <script src="js/auth.js"></script>
+</body>
+</html>

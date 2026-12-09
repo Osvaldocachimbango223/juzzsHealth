@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="JuzzsHealth — uma comunidade para aprender, partilhar conhecimento e fortalecer a saúde.">
+  <title>JuzzsHealth | Comunidade de Saúde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="JuzzsHealth - início">
+      <span class="brand-mark">J<span>+</span></span>
+      <span>JuzzsHealth<small>Conhecimento que aproxima.</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a class="active" href="#inicio">Início</a>
+      <a href="#sobre">Quem somos</a>
+      <a href="#noticias">Notícias</a>
+      <a href="#comunidade">Comunidade</a>
+      <a class="nav-login" href="login.html">Entrar</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section-wrap" id="inicio">
+      <div class="hero-copy">
+        <span class="eyebrow">COMUNIDADE • CIÊNCIA • SAÚDE</span>
+        <h1>O conhecimento em saúde cresce quando é <em>partilhado.</em></h1>
+        <p>A JuzzsHealth aproxima estudantes, profissionais e instituições para aprender, discutir experiências e divulgar conhecimento em saúde.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="login.html?mode=register">Fazer parte da comunidade <span>→</span></a>
+          <a class="btn btn-outline" href="#sobre">Conhecer a plataforma</a>
+        </div>
+        <div class="hero-note"><span class="status-dot"></span> Um espaço de aprendizagem e colaboração.</div>
+      </div>
+      <div class="hero-art" aria-label="Ilustração de saúde e colaboração">
+        <div class="art-circle circle-one"></div><div class="art-circle circle-two"></div>
+        <div class="art-card art-card-main">
+          <div class="art-cross">+</div>
+          <span class="art-kicker">Juntos pela saúde</span>
+          <strong>Partilhar.<br>Aprender.<br>Evoluir.</strong>
+          <span class="art-line"></span>
+          <small>Uma comunidade de conhecimento.</small>
+        </div>
+        <div class="floating-note"><span>✳</span> Conhecimento colaborativo</div>
+        <div class="floating-stat"><strong>01</strong><small>Comunidade</small></div>
+      </div>
+    </section>
+
+    <section class="trust-strip">
+      <div class="section-wrap trust-inner">
+        <span>UM ESPAÇO PARA</span><strong>ESTUDANTES</strong><i></i><strong>PROFISSIONAIS</strong><i></i><strong>INSTITUIÇÕES</strong>
+      </div>
+    </section>
+
+    <section class="section-wrap section-pad" id="sobre">
+      <div class="section-heading">
+        <span class="eyebrow">QUEM SOMOS</span>
+        <h2>Uma comunidade que coloca o conhecimento ao serviço da saúde.</h2>
+        <p>A JuzzsHealth é uma plataforma de partilha e aprendizagem colaborativa. Queremos facilitar o diálogo entre pessoas que estudam, investigam e trabalham na área da saúde.</p>
+      </div>
+      <div class="value-grid">
+        <article class="value-card"><span class="value-icon">◎</span><h3>A nossa missão</h3><p>Criar oportunidades para partilhar conhecimento, experiências e recursos que contribuam para uma melhor aprendizagem em saúde.</p></article>
+        <article class="value-card"><span class="value-icon">⌖</span><h3>A nossa visão</h3><p>Ser uma comunidade de referência na colaboração, formação e divulgação de conhecimento em saúde.</p></article>
+        <article class="value-card"><span class="value-icon">✳</span><h3>Os nossos valores</h3><p>Colaboração, responsabilidade, respeito, rigor científico, privacidade e aprendizagem contínua.</p></article>
+      </div>
+    </section>
+
+    <section class="news-section" id="noticias">
+      <div class="section-wrap section-pad">
+        <div class="section-heading heading-row">
+          <div><span class="eyebrow">INFORMAÇÃO E ATUALIDADE</span><h2>Notícias do mundo da saúde.</h2><p>Acompanhe conteúdos de fontes externas e comunicados da comunidade JuzzsHealth.</p></div>
+          <a class="text-link" href="login.html">Participar na comunidade <span>→</span></a>
+        </div>
+        <div class="news-tabs" role="tablist" aria-label="Tipos de notícias">
+          <button class="news-tab active" data-filter="all">Todas</button>
+          <button class="news-tab" data-filter="external">Fontes externas</button>
+          <button class="news-tab" data-filter="community">JuzzsHealth</button>
+        </div>
+        <div id="newsGrid" class="news-grid" aria-live="polite">
+          <article class="news-card news-loading"><span class="news-category">A carregar</span><h3>Estamos a preparar as notícias…</h3><p>Por favor, aguarde.</p></article>
+        </div>
+        <p class="news-disclaimer">As notícias externas são apresentadas para informação. Consulte sempre a publicação original e as orientações das autoridades de saúde. O conteúdo não substitui aconselhamento médico.</p>
+      </div>
+    </section>
+
+    <section class="section-wrap section-pad" id="comunidade">
+      <div class="community-banner">
+        <div><span class="eyebrow light">FAÇA PARTE</span><h2>O próximo contributo importante pode ser o teu.</h2><p>Partilha conhecimento, aprende com outros membros e participa nas discussões.</p></div>
+        <a class="btn btn-light" href="login.html?mode=register">Criar uma conta <span>→</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-inner">
+      <a class="brand footer-brand" href="index.html"><span class="brand-mark">J<span>+</span></span><span>JuzzsHealth<small>Conhecimento que aproxima.</small></span></a>
+      <p>© <span id="year"></span> JuzzsHealth. Plataforma de aprendizagem e colaboração em saúde.</p>
+      <a href="login.html">Aceder à plataforma →</a>
+    </div>
+  </footer>
+  <script src="js/main.js"></script>
+</body>
+</html>

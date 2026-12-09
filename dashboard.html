@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel | JuzzsHealth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="dashboard-page" data-page="dashboard">
+  <header class="dash-header">
+    <a class="brand" href="index.html"><span class="brand-mark">J<span>+</span></span><span>JuzzsHealth<small>Painel da comunidade</small></span></a>
+    <div class="dash-user"><span class="user-avatar" id="userAvatar">J</span><span id="userName">Utilizador</span><button class="btn btn-small btn-outline" id="logoutBtn">Terminar sessão</button></div>
+  </header>
+  <div class="dashboard-shell">
+    <aside class="sidebar">
+      <span class="sidebar-label">MENU PRINCIPAL</span>
+      <button class="side-link active" data-tab="overview"><span>⌂</span> Visão geral</button>
+      <button class="side-link" data-tab="cases"><span>＋</span> Casos clínicos</button>
+      <button class="side-link" data-tab="articles"><span>▤</span> Artigos</button>
+      <button class="side-link" data-tab="links"><span>↗</span> Links úteis</button>
+      <button class="side-link" data-tab="news"><span>◉</span> Notícias</button>
+      <button class="side-link" data-tab="profile"><span>◎</span> Meu perfil</button>
+      <div class="sidebar-bottom"><span class="sidebar-label">PÁGINA PÚBLICA</span><a href="index.html">Visitar o site ↗</a></div>
+    </aside>
+    <main class="dash-main">
+      <div id="dashboardContent"><div class="panel-card"><h2>A carregar painel…</h2></div></div>
+    </main>
+  </div>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

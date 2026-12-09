@@ -1,0 +1,70 @@
+JUZZSHEALTH 2.2 — PROTÓTIPO FRONT-END COM ADMINISTRAÇÃO
+
+NOVIDADES DA VERSÃO 2.2
+1. Perfis separados:
+   - Administrador: autoridade máxima.
+   - Monitor: equipa de monitorização com permissões atribuídas individualmente.
+   - Estudante e Profissional de saúde: registo público normal.
+   - Entidade gestora: criada exclusivamente pelo administrador.
+
+2. Primeira configuração:
+   - Se ainda não existir administrador, a página login.html apresenta o formulário para criar o primeiro administrador.
+   - O primeiro administrador escolhe nome, email e palavra-passe (mínimo 10 caracteres).
+   - Se já existirem utilizadores antigos com sessão ativa, termina a sessão e volta a login.html.
+   - Depois de existir um administrador, o formulário de configuração inicial deixa de aparecer.
+
+3. Administração:
+   - Criar membros da equipa de monitorização.
+   - Definir permissões individuais: consultar utilizadores, moderar publicações, suspender/reativar utilizadores e eliminar utilizadores.
+   - Criar entidades gestoras com credenciais.
+   - Aprovar contas de gestor antigas que estejam pendentes.
+   - Suspender e reativar contas.
+   - Consultar registos de auditoria.
+
+4. Monitorização:
+   - Acesso ao separador Monitorização apenas para Administrador e Monitor.
+   - O monitor só vê os dados e botões correspondentes às permissões atribuídas.
+   - Eliminar utilizadores exige a permissão específica "Pode eliminar utilizadores".
+   - Um monitor não pode eliminar a própria conta nem contas de administrador.
+   - A remoção de conteúdo e as ações de utilizadores ficam registadas no histórico.
+
+5. Registo público:
+   - O formulário público só permite Estudante ou Profissional de saúde.
+   - Não é possível escolher Entidade gestora, Monitor ou Administrador no registo público.
+   - Entidades gestoras são criadas pelo administrador.
+
+MIGRAÇÃO DOS DADOS
+- A aplicação mantém a chave localStorage jh_v2 usada pela versão anterior.
+- Os utilizadores, casos, artigos, links e notícias existentes são mantidos.
+- Contas de gestor antigas sem criação administrativa ficam pendentes e precisam de aprovação pelo administrador.
+- Os dados continuam no navegador onde foram criados. Não existe sincronização entre computadores.
+
+COMO TESTAR
+1. Extrai a pasta JuzzsHealth_2_2.
+2. Abre a pasta num editor.
+3. Executa index.html com Live Server.
+4. Se não existir administrador neste navegador, cria a primeira conta administrativa em login.html.
+5. No painel, abre Administração.
+6. Cria um monitor e atribui-lhe permissões.
+7. Termina sessão e entra com as credenciais do monitor.
+8. Testa o separador Monitorização.
+9. Como administrador, cria uma entidade gestora e testa a respetiva conta.
+
+LIMITAÇÕES IMPORTANTES DE SEGURANÇA
+Esta versão continua a ser um protótipo front-end. O localStorage e o JavaScript do browser podem ser alterados pelo próprio utilizador. Portanto:
+- As permissões não são invioláveis.
+- Um utilizador tecnicamente experiente pode manipular os dados locais.
+- A configuração inicial pode ser reclamada por quem abrir primeiro uma instalação sem administrador.
+- A eliminação de utilizadores é local e não equivale a uma operação auditada num servidor.
+- SHA-256 no browser não substitui bcrypt/Argon2 no servidor.
+- Não utilizar dados reais de pacientes nem colocar esta versão diretamente na Internet como sistema de produção.
+
+PRÓXIMA FASE OBRIGATÓRIA PARA PRODUÇÃO
+1. Backend Node.js + Express.
+2. Base de dados MySQL.
+3. Autenticação no servidor com bcrypt ou Argon2 e sessões seguras.
+4. Middleware de autorização por função (RBAC) em cada rota/API.
+5. Criação do primeiro administrador por processo seguro de instalação, não por formulário público.
+6. Registo de auditoria no servidor, com data, utilizador, IP quando legalmente adequado e ação.
+7. Eliminação lógica (soft delete), possibilidade de recuperação e política de retenção.
+8. Proteção de dados, backups, moderação e política de privacidade.
