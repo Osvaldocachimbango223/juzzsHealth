@@ -1,4 +1,13 @@
-JUZZSHEALTH 2.2 — PROTÓTIPO FRONT-END COM ADMINISTRAÇÃO
+JUZZSHEALTH 2.3 — PROTÓTIPO FRONT-END COM ADMINISTRAÇÃO
+
+CORREÇÕES DA VERSÃO 2.3
+- Sem administrador não existem sessões válidas: sessões antigas terminam e a pessoa volta a login.html para a configuração inicial.
+- Gestores antigos suspensos continuam suspensos depois de recarregar a página; ao reativar um gestor ainda não aprovado, fica pendente.
+- Várias abas: antes de cada clique ou envio, o painel lê o estado mais recente do armazenamento, por isso uma aba já não apaga o que outra gravou. Se a conta for suspensa ou eliminada, a sessão termina no clique seguinte.
+- Privacidade na auditoria: o administrador vê o autor de ações anónimas (responsabilização); os monitores veem "Membro anónimo" e não veem emails nem dados pessoais, salvo com a permissão "consultar utilizadores".
+- Monitores só suspendem/reativam/eliminam estudantes e profissionais, nunca a própria conta, outros monitores, entidades gestoras ou administradores. Essas ações são reservadas ao administrador. A regra é aplicada nas funções, não só nos botões.
+- Entidade suspensa já não consegue publicar notícias; "Membros registados" conta só estudantes e profissionais.
+- Limitação mantida: o localStorage tem uma única sessão por navegador, por isso administrador e monitor não podem estar ligados ao mesmo tempo em abas diferentes. Isto só desaparece com servidor.
 
 NOVIDADES DA VERSÃO 2.2
 1. Perfis separados:

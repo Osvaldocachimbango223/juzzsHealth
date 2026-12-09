@@ -1,4 +1,4 @@
-// JuzzsHealth 2.2 — autenticação demonstrativa.
+// JuzzsHealth 2.3 — autenticação demonstrativa.
 // IMPORTANTE: permissões no navegador não são segurança real. Migrar para API Node.js/MySQL antes de produção.
 const JH = (() => {
   const KEY="jh_v2", OLD_KEY="jh_v1";
@@ -31,13 +31,14 @@ const JH = (() => {
     state.users.forEach(u=>{
       if(u.h&&!u.passwordHash)u.passwordHash=u.h;delete u.h;u.createdAt ||= Date.now();
       // Contas de gestor antigas ficam pendentes de aprovação explícita do administrador.
-      if(u.role==="gestor"&&!u.createdByAdmin){u.verified=false;u.status="pending";}
+      if(u.role==="gestor"&&!u.createdByAdmin){u.verified=false;if(u.status!=="suspended")u.status="pending";}
       u.status ||= "active";
       if(u.role==="monitor"){u.permissions ||= {viewUsers:true,moderateContent:true,manageUserStatus:false,deleteUsers:false};}
     });
     state.cases.forEach(c=>{c.date??=c.d??Date.now();c.area??=c.spec||"Outra";c.description??=c.desc||"";c.updates??=(c.upd||[]).map(u=>({date:u.d??Date.now(),text:u.t??""}));c.comments??=(c.com||[]).map(comment);c.learners??=c.learn||[];["d","spec","desc","upd","com","learn"].forEach(k=>delete c[k]);});
     state.articles.forEach(a=>{a.date??=a.d??Date.now();a.comments??=(a.com||[]).map(comment);a.analysis??=a.rep?{plagiarism:a.rep.p,source:a.rep.src||"",impact:a.rep.i,notes:a.rep.c||[]}:analyze(a.text||"",a.id);["d","com","rep"].forEach(k=>delete a[k]);});
     state.links.forEach(l=>{l.date??=l.d??Date.now();l.title??=l.t||l.url;l.likes??=[];["d","t"].forEach(k=>delete l[k]);});
+    if(!state.users.some(u=>u.role==="admin"))state.me=null; // sem administrador não existem sessões válidas
   }
   function load(){
     try{const current=localStorage.getItem(KEY);if(current)state={...state,...JSON.parse(current)};else{const old=localStorage.getItem(OLD_KEY);if(old){const prev=JSON.parse(old);state={...state,...prev,articles:prev.arts||prev.articles||[],news:[]};delete state.arts;}}}
@@ -45,6 +46,8 @@ const JH = (() => {
     normalize();save();
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){console.warn("Erro ao guardar",e);return false;}}
+  // Várias abas partilham o mesmo localStorage: antes de agir, lê-se o estado mais recente (mantém o mesmo objeto).
+  function refresh(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const p=JSON.parse(raw);Object.keys(state).forEach(k=>delete state[k]);Object.assign(state,{users:[],me:null,cases:[],articles:[],links:[],news:[],auditLogs:[]},p);normalize();}catch(e){console.warn("Erro ao atualizar estado",e);}}
   function escapeHTML(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function safeUrl(v){try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:"#";}catch{return "#";}}
   function date(v){return new Date(v).toLocaleDateString("pt-PT");}
@@ -58,21 +61,27 @@ const JH = (() => {
   function canViewUsers(u=currentUser()){return isAdmin(u)||(u?.role==="monitor"&&u.permissions?.viewUsers===true);}
   function canModerate(u=currentUser()){return isAdmin(u)||(u?.role==="monitor"&&u.permissions?.moderateContent===true);}
   function requireUser(){const u=currentUser();if(!u){location.href="login.html";return false;}if(u.status==="suspended"){alert("A tua conta está suspensa. Contacta a administração.");logout();return false;}return true;}
-  function audit(action,details=""){const u=currentUser();state.auditLogs.unshift({id:uid(),actorId:u?.id||"system",actorName:u?.name||"Sistema",action,details:String(details),date:Date.now()});state.auditLogs=state.auditLogs.slice(0,500);save();}
-  async function login(email,password){const digest=await hash(password),u=state.users.find(x=>x.email===email.trim().toLowerCase()&&x.passwordHash===digest);if(!u)throw new Error("Email ou palavra-passe incorretos.");if(u.status==="suspended")throw new Error("Esta conta está suspensa. Contacta a administração.");state.me=u.id;save();audit("Início de sessão",u.email);return u;}
+  function audit(action,details="",flags={}){const u=currentUser();state.auditLogs.unshift({id:uid(),actorId:u?.id||"system",actorName:u?.name||"Sistema",action,details:String(details),anon:!!flags.anon,pii:!!flags.pii,date:Date.now()});state.auditLogs=state.auditLogs.slice(0,500);save();}
+  // O administrador vê tudo (responsabilização). Os monitores não veem a identidade por trás de ações anónimas nem dados pessoais, salvo com a permissão de consultar utilizadores.
+  function auditEntry(a){const v=currentUser();if(isAdmin(v))return{actor:a.actorName,details:a.details||""};const pii=a.pii??/@/.test(a.details||""),hide=pii&&!canViewUsers(v);return{actor:a.anon?"Membro anónimo":(hide?"Utilizador":a.actorName),details:hide?"(dados pessoais ocultos)":(a.details||"")};}
+  // 5. Monitores só atuam sobre estudantes e profissionais; entidades e monitores são reservados ao administrador.
+  function canActOn(target){const me=currentUser();if(!me||!target||target.id===me.id||target.role==="admin")return false;return isAdmin(me)||["estudante","profissional"].includes(target.role);}
+  async function login(email,password){refresh();const digest=await hash(password),u=state.users.find(x=>x.email===email.trim().toLowerCase()&&x.passwordHash===digest);if(!u)throw new Error("Email ou palavra-passe incorretos.");if(u.status==="suspended")throw new Error("Esta conta está suspensa. Contacta a administração.");state.me=u.id;save();audit("Início de sessão",u.email,{pii:true});return u;}
   async function register(data){
+    refresh();
     const email=data.email.trim().toLowerCase();if(state.users.some(u=>u.email===email))throw new Error("Este email já está registado.");
     if(data.password.length<8)throw new Error("A palavra-passe deve ter pelo menos 8 caracteres.");
     const role=["estudante","profissional"].includes(data.role)?data.role:"estudante";
     const u={id:uid(),name:data.name.trim(),email,role,inst:data.inst.trim(),passwordHash:await hash(data.password),createdAt:Date.now(),status:"active"};
-    state.users.push(u);state.me=u.id;save();audit("Registo de membro",email);return u;
+    state.users.push(u);state.me=u.id;save();audit("Registo de membro",email,{pii:true});return u;
   }
   async function bootstrapAdmin(data){
+    refresh();
     if(state.users.some(u=>u.role==="admin"))throw new Error("Já existe um administrador principal.");
     if(!data.name.trim()||!data.email.trim()||data.password.length<10)throw new Error("Preenche os dados. A palavra-passe do administrador deve ter pelo menos 10 caracteres.");
     const email=data.email.trim().toLowerCase();if(state.users.some(u=>u.email===email))throw new Error("Este email já está registado.");
     const u={id:uid(),name:data.name.trim(),email,role:"admin",inst:"Administração JuzzsHealth",passwordHash:await hash(data.password),createdAt:Date.now(),status:"active",createdByAdmin:true};
-    state.users.push(u);state.me=u.id;save();audit("Configuração inicial: administrador criado",email);return u;
+    state.users.push(u);state.me=u.id;save();audit("Configuração inicial: administrador criado",email,{pii:true});return u;
   }
   async function createStaff(data,role){
     if(!isAdmin())throw new Error("Apenas o administrador pode criar membros da equipa.");
@@ -80,7 +89,7 @@ const JH = (() => {
     if(data.password.length<10)throw new Error("A palavra-passe deve ter pelo menos 10 caracteres.");
     if(!["monitor","gestor"].includes(role))throw new Error("Tipo de conta inválido.");
     const u={id:uid(),name:data.name.trim(),email,role,inst:data.inst.trim(),passwordHash:await hash(data.password),createdAt:Date.now(),status:"active",createdByAdmin:true,verified:role==="gestor",permissions:role==="monitor"?{viewUsers:data.viewUsers,moderateContent:data.moderateContent,manageUserStatus:data.manageUserStatus,deleteUsers:data.deleteUsers}:undefined};
-    state.users.push(u);save();audit(role==="monitor"?"Criou membro da monitorização":"Criou entidade gestora",`${u.name} (${email})`);return u;
+    state.users.push(u);save();audit(role==="monitor"?"Criou membro da monitorização":"Criou entidade gestora",`${u.name} (${email})`,{pii:true});return u;
   }
   function updateMonitorPermissions(id,permissions){
     if(!isAdmin())throw new Error("Apenas o administrador pode alterar permissões.");
@@ -91,8 +100,9 @@ const JH = (() => {
     if(!canManageUserStatus())throw new Error("Não tens autorização para suspender ou reativar utilizadores.");
     const target=state.users.find(x=>x.id===id);if(!target)throw new Error("Utilizador não encontrado.");
     if(target.role==="admin")throw new Error("A conta de administrador não pode ser suspensa por esta ação.");
+    if(!canActOn(target))throw new Error("Não tens autorização para agir sobre esta conta. Monitores só atuam sobre estudantes e profissionais.");
     if(!["active","suspended"].includes(status))throw new Error("Estado inválido.");
-    target.status=status;save();audit(status==="suspended"?"Suspendeu utilizador":"Reativou utilizador",`${target.name} (${target.email})`);
+    target.status=(status==="active"&&target.role==="gestor"&&!target.verified)?"pending":status;save();audit(status==="suspended"?"Suspendeu utilizador":"Reativou utilizador",`${target.name} (${target.email})`,{pii:true});
   }
   function approveManager(id){
     if(!isAdmin())throw new Error("Apenas o administrador pode aprovar entidades gestoras.");
@@ -104,14 +114,15 @@ const JH = (() => {
     const target=state.users.find(x=>x.id===id);if(!target)throw new Error("Utilizador não encontrado.");
     if(target.id===currentUser().id)throw new Error("Não podes eliminar a tua própria conta.");
     if(target.role==="admin")throw new Error("Não é permitido eliminar uma conta de administrador através deste painel.");
-    audit("Eliminou utilizador",`${target.name} (${target.email})`);
+    if(!canActOn(target))throw new Error("Não tens autorização para eliminar esta conta. Monitores só atuam sobre estudantes e profissionais.");
+    audit("Eliminou utilizador",`${target.name} (${target.email})`,{pii:true});
     state.users=state.users.filter(x=>x.id!==id);
     // As publicações históricas são mantidas; o autor passa a ser identificado como conta removida.
     save();
   }
-  function logout(){const u=currentUser();if(u)audit("Terminou sessão",u.email);state.me=null;save();location.href="index.html";}
+  function logout(){refresh();const u=currentUser();if(u)audit("Terminou sessão",u.email,{pii:true});state.me=null;save();location.href="index.html";}
   load();
-  return {state,roles,save,escapeHTML,safeUrl,date,uid,analyze,currentUser,requireUser,login,register,bootstrapAdmin,createStaff,updateMonitorPermissions,setUserStatus,approveManager,deleteUser,isAdmin,isMonitor,canDeleteUsers,canViewUsers,canModerate,canManageUserStatus,audit,logout};
+  return {state,roles,save,escapeHTML,safeUrl,date,uid,analyze,currentUser,requireUser,login,register,bootstrapAdmin,createStaff,updateMonitorPermissions,setUserStatus,approveManager,deleteUser,isAdmin,isMonitor,canDeleteUsers,canViewUsers,canModerate,canManageUserStatus,audit,auditEntry,canActOn,refresh,logout};
 })();
 
 document.addEventListener("DOMContentLoaded",()=>{
