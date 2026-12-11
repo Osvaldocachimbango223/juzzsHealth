@@ -1,5 +1,13 @@
 JUZZSHEALTH 2.3 — PROTÓTIPO FRONT-END COM ADMINISTRAÇÃO
 
+NOVIDADE DA VERSÃO 2.4 — MAPA DE NÍVEIS E TESTE RÁPIDO
+- Na Visão geral, estudantes e profissionais veem um mapa com 4 níveis (Iniciante, Aprendiz, Praticante, Referência) e um teste rápido.
+- Estudante: "Técnica de lavagem das mãos". Profissional: "Precauções padrão e segurança".
+- O teste é dinâmico: 5 perguntas sorteadas a cada tentativa (2 fáceis, 2 médias, 1 difícil), com as opções baralhadas, e explicação depois de cada resposta.
+- Nível pela percentagem de respostas certas: abaixo de 60% = nível 1; 60% = nível 2; 80% = nível 3; 100% = nível 4. O nível do utilizador é o melhor resultado (as últimas 10 tentativas ficam guardadas).
+- As perguntas estão em js/levels.js e são fáceis de editar. O conteúdo é educativo e de demonstração: deve ser revisto por profissionais de saúde antes de qualquer uso oficial.
+- Limitação: o resultado é calculado no browser. Na versão com servidor, a correção e o nível devem ser calculados no servidor.
+
 CORREÇÕES DA VERSÃO 2.3
 - Sem administrador não existem sessões válidas: sessões antigas terminam e a pessoa volta a login.html para a configuração inicial.
 - Gestores antigos suspensos continuam suspensos depois de recarregar a página; ao reativar um gestor ainda não aprovado, fica pendente.

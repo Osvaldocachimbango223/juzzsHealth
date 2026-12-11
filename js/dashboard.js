@@ -1,4 +1,4 @@
-// Painel JuzzsHealth 2.3 — módulos de membro, monitorização e administração.
+// Painel JuzzsHealth 2.4 — módulos de membro, monitorização e administração.
 document.addEventListener("DOMContentLoaded",()=>{
   if(!JH.requireUser())return;
   const S=JH.state,content=document.getElementById("dashboardContent"),esc=JH.escapeHTML,date=JH.date,uid=JH.uid;let user=JH.currentUser();
@@ -25,11 +25,31 @@ document.addEventListener("DOMContentLoaded",()=>{
     const owner=c.by===user.id,learned=(c.learners||[]).includes(user.id);
     return `<h4>Evolução do tratamento</h4>${(c.updates||[]).map(u=>`<div class="timeline-item"><small>${date(u.date)}</small><br>${esc(u.text)}</div>`).join("")||'<small class="muted">Sem atualizações.</small>'}${owner?`<form class="comment-form" data-update="${c.id}"><input name="text" required placeholder="Nova atualização do caso"><button class="btn-quiet">Adicionar</button></form>`:""}${commentsHTML(c,c.id)}<div class="item-actions"><button class="btn-quiet" data-learn="${c.id}">${learned?"Aprendi com este caso ✓":"Aprendi com este caso"} (${(c.learners||[]).length})</button></div>`;
   }
+  // Mapa de níveis e teste rápido (estudantes e profissionais).
+  let quiz=null;
+  function levelsCard(){
+    if(!JHLevels.canTake(user.role))return "";
+    const best=user.quiz?.best,cur=best?best.level:0,L=JHLevels.LEVELS,topic=JHLevels.TOPICS[user.role];
+    const head=`<div class="level-head"><div><h2>O teu caminho de aprendizagem</h2><p class="muted">${best?`Melhor resultado: ${best.pct}% em "${esc(best.topic)}".`:"Faz um teste rápido para descobrir o teu nível."}</p></div><span class="level-badge">${cur?`Nível ${cur} · ${L[cur-1].name}`:"Ainda sem nível"}</span></div>`;
+    const map=`<ol class="level-map">${L.map(l=>`<li class="${l.n<cur?"done":l.n===cur?"current":""}"><span class="dot">${l.n}</span><b>${l.name}</b><small>${l.min?`a partir de ${l.min}%`:"ponto de partida"}</small></li>`).join("")}</ol>`;
+    let body;
+    if(!quiz){
+      const next=cur&&cur<4?L[cur]:null;
+      body=`<p class="muted" style="font-size:12px">${cur?L[cur-1].desc:"O teste tem 5 perguntas sorteadas a cada tentativa."}${next?` Para chegares ao nível ${next.n} (${next.name}) precisas de ${next.min}% ou mais.`:""}</p><div class="quiz-actions"><button class="btn btn-primary btn-small" data-quiz-start>${best?"Repetir teste":"Começar teste"}: ${esc(topic.title)}</button></div>`;
+    }else if(quiz.result){
+      const r=quiz.result,lv=L[r.level-1];
+      body=`<div class="quiz quiz-result"><h3>${quiz.correct} de ${quiz.items.length} certas (${r.pct}%)</h3><p style="font-size:13px">Neste teste ficaste no <b>Nível ${lv.n} · ${lv.name}</b>. ${lv.desc}</p><div class="notice">${r.levelUp?`Subiste para o Nível ${r.level}!`:r.improved?"Melhoraste o teu melhor resultado.":`O teu nível continua no melhor resultado: Nível ${r.best.level} · ${L[r.best.level-1].name}.`}</div><div class="quiz-actions"><button class="btn btn-primary btn-small" data-quiz-start>Repetir teste</button><button class="btn-quiet" data-quiz-cancel>Voltar ao mapa</button></div></div>`;
+    }else{
+      const it=quiz.items[quiz.i],last=quiz.i===quiz.items.length-1,done=quiz.picked!==null;
+      body=`<div class="quiz"><small class="muted">Pergunta ${quiz.i+1} de ${quiz.items.length} · ${esc(quiz.title)}</small><div class="meter"><i style="width:${(quiz.i+(done?1:0))/quiz.items.length*100}%"></i></div><h3>${esc(it.q)}</h3><div class="quiz-options">${it.o.map((o,k)=>`<button class="quiz-opt ${done?(k===it.a?"right":k===quiz.picked?"wrong":""):""}" data-quiz-pick="${k}" ${done?"disabled":""}>${esc(o)}</button>`).join("")}</div>${done?`<div class="quiz-feedback ${quiz.picked===it.a?"":"bad"}" aria-live="polite"><b>${quiz.picked===it.a?"Correto.":"Não é bem assim."}</b> ${esc(it.e)}</div>`:""}<div class="quiz-actions">${done?`<button class="btn btn-primary btn-small" data-quiz-next>${last?"Ver resultado":"Seguinte →"}</button>`:""}<button class="btn-quiet" data-quiz-cancel>Cancelar teste</button></div></div>`;
+    }
+    return `<section class="panel-card level-card">${head}${map}${body}<small class="muted">Teste educativo de demonstração. ${esc(topic.source)} Não substitui formação certificada.</small></section>`;
+  }
   function overview(){
     const own=S.cases.filter(x=>x.by===user.id).length+S.articles.filter(x=>x.by===user.id).length;
     return `${heading(`Olá, ${esc(user.name.split(" ")[0])}.`,"Aqui está a atividade da comunidade JuzzsHealth.")}
       <div class="stats-grid"><div class="stat-card"><strong>${S.cases.length}</strong><span>Casos clínicos</span></div><div class="stat-card"><strong>${S.articles.length}</strong><span>Artigos partilhados</span></div><div class="stat-card"><strong>${S.users.filter(u=>["estudante","profissional"].includes(u.role)).length}</strong><span>Membros registados</span></div></div>
-      <section class="panel-card"><h2>Bem-vindo à comunidade.</h2><p>Este é o teu espaço para aprender, partilhar conhecimento e colaborar com outros membros.</p><div class="notice">Privacidade: nunca publiques nomes, números de identificação, contactos, moradas ou fotografias que permitam identificar pacientes.</div><button class="btn btn-primary" data-go="cases">Explorar casos clínicos →</button></section>
+      ${levelsCard()}<section class="panel-card"><h2>Bem-vindo à comunidade.</h2><p>Este é o teu espaço para aprender, partilhar conhecimento e colaborar com outros membros.</p><div class="notice">Privacidade: nunca publiques nomes, números de identificação, contactos, moradas ou fotografias que permitam identificar pacientes.</div><button class="btn btn-primary" data-go="cases">Explorar casos clínicos →</button></section>
       ${admin()?`<section class="panel-card"><h3>Resumo administrativo</h3><p>${S.users.filter(u=>u.role==="gestor"&&!u.verified).length} entidades gestoras pendentes de aprovação · ${S.users.filter(u=>u.status==="suspended").length} contas suspensas · ${S.auditLogs.length} registos de auditoria.</p><button class="btn btn-outline" data-go="admin">Abrir administração</button></section>`:""}
       <section class="panel-card"><h3>Atividade recente</h3>${S.cases.slice(0,3).map(c=>item(esc(c.title),`${esc(c.area)} · ${date(c.date)}`,esc(c.description.slice(0,180)))).join("")||'<div class="empty-state">Ainda não existem publicações.</div>'}</section>`;
   }
@@ -58,7 +78,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   }
   function profileView(){
     return `${heading("Meu perfil","Informações da tua conta.")}
-      <section class="panel-card"><h2>${esc(user.name)}</h2><div class="profile-grid"><div><small class="muted">Email</small><p>${esc(user.email)}</p></div><div><small class="muted">Perfil</small><p>${JH.roles[user.role]}</p></div><div><small class="muted">Instituição / especialidade</small><p>${esc(user.inst||"Não indicado")}</p></div><div><small class="muted">Estado</small><p>${user.status==="suspended"?"Suspenso":user.role==="gestor"&&!user.verified?"Pendente de aprovação":"Ativo"}</p></div></div></section>
+      <section class="panel-card"><h2>${esc(user.name)}</h2><div class="profile-grid"><div><small class="muted">Email</small><p>${esc(user.email)}</p></div><div><small class="muted">Perfil</small><p>${JH.roles[user.role]}</p></div><div><small class="muted">Instituição / especialidade</small><p>${esc(user.inst||"Não indicado")}</p></div><div><small class="muted">Estado</small><p>${user.status==="suspended"?"Suspenso":user.role==="gestor"&&!user.verified?"Pendente de aprovação":"Ativo"}</p></div>${JHLevels.canTake(user.role)?`<div><small class="muted">Nível de aprendizagem</small><p>${user.quiz?.best?`Nível ${user.quiz.best.level} · ${JHLevels.LEVELS[user.quiz.best.level-1].name}`:"Ainda sem teste"}</p></div>`:""}</div></section>
       <section class="panel-card"><h3>Sobre a JuzzsHealth</h3><p>Uma plataforma de aprendizagem e colaboração em saúde.</p><div class="notice">Esta versão ainda utiliza armazenamento local. As permissões serão protegidas no servidor na versão de produção.</div></section>`;
   }
   function monitorView(){
@@ -119,6 +139,10 @@ document.addEventListener("DOMContentLoaded",()=>{
     document.querySelectorAll("[data-update]").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();const c=S.cases.find(x=>x.id===form.dataset.update);if(!c||c.by!==user.id)return;c.updates.push({date:Date.now(),text:new FormData(form).get("text").trim()});JH.save();JH.audit("Atualizou caso clínico",c.title,{anon:c.anon});render();}));
     document.querySelectorAll("[data-learn]").forEach(b=>b.addEventListener("click",()=>{const c=S.cases.find(x=>x.id===b.dataset.learn);if(!c)return;toggle(c.learners);JH.save();render();}));
     document.querySelectorAll("[data-like]").forEach(b=>b.addEventListener("click",()=>{const l=S.links.find(x=>x.id===b.dataset.like);if(!l)return;toggle(l.likes);JH.save();render();}));
+    document.querySelectorAll("[data-quiz-start]").forEach(b=>b.addEventListener("click",()=>{quiz=JHLevels.start(user.role);render();}));
+    document.querySelectorAll("[data-quiz-cancel]").forEach(b=>b.addEventListener("click",()=>{quiz=null;render();}));
+    document.querySelectorAll("[data-quiz-pick]").forEach(b=>b.addEventListener("click",()=>{if(!quiz||quiz.result||quiz.picked!==null)return;const k=Number(b.dataset.quizPick);quiz.picked=k;if(k===quiz.items[quiz.i].a)quiz.correct++;render();}));
+    document.querySelectorAll("[data-quiz-next]").forEach(b=>b.addEventListener("click",()=>{if(!quiz||quiz.picked===null)return;if(quiz.i>=quiz.items.length-1){try{quiz.result=JH.saveQuiz(quiz.title,Math.round(quiz.correct/quiz.items.length*100));}catch(x){alert(x.message);quiz=null;}}else{quiz.i++;quiz.picked=null;}render();}));
     document.querySelectorAll("[data-comment]").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();const f=new FormData(form),entry=[...S.cases,...S.articles].find(x=>x.id===form.dataset.comment);if(!entry)return;entry.comments||=[];entry.comments.push({by:user.id,anon:f.has("anon"),date:Date.now(),text:f.get("text").trim()});JH.save();JH.audit("Comentou publicação",entry.title,{anon:f.has("anon")});render();}));
   }
   buildMenu();

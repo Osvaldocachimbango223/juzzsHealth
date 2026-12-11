@@ -1,4 +1,4 @@
-// JuzzsHealth 2.3 — autenticação demonstrativa.
+// JuzzsHealth 2.4 — autenticação demonstrativa.
 // IMPORTANTE: permissões no navegador não são segurança real. Migrar para API Node.js/MySQL antes de produção.
 const JH = (() => {
   const KEY="jh_v2", OLD_KEY="jh_v1";
@@ -120,9 +120,21 @@ const JH = (() => {
     // As publicações históricas são mantidas; o autor passa a ser identificado como conta removida.
     save();
   }
+  function levelFor(pct){return pct>=100?4:pct>=80?3:pct>=60?2:1;}
+  // Guarda uma tentativa do teste de nível. O nível do utilizador é o melhor resultado obtido.
+  function saveQuiz(topic,pct){
+    refresh();const u=currentUser();
+    if(!u||!["estudante","profissional"].includes(u.role))throw new Error("O teste de nível é para estudantes e profissionais.");
+    pct=Math.max(0,Math.min(100,Math.round(Number(pct)||0)));const level=levelFor(pct),name=String(topic).slice(0,60);
+    u.quiz??={attempts:[],best:null};
+    u.quiz.attempts.unshift({date:Date.now(),topic:name,pct,level});u.quiz.attempts=u.quiz.attempts.slice(0,10);
+    const b=u.quiz.best,levelUp=!b||level>b.level,improved=levelUp||(level===b.level&&pct>b.pct);
+    if(improved)u.quiz.best={level,pct,date:Date.now(),topic:name};
+    save();return{pct,level,improved,levelUp,best:u.quiz.best};
+  }
   function logout(){refresh();const u=currentUser();if(u)audit("Terminou sessão",u.email,{pii:true});state.me=null;save();location.href="index.html";}
   load();
-  return {state,roles,save,escapeHTML,safeUrl,date,uid,analyze,currentUser,requireUser,login,register,bootstrapAdmin,createStaff,updateMonitorPermissions,setUserStatus,approveManager,deleteUser,isAdmin,isMonitor,canDeleteUsers,canViewUsers,canModerate,canManageUserStatus,audit,auditEntry,canActOn,refresh,logout};
+  return {state,roles,save,escapeHTML,safeUrl,date,uid,analyze,currentUser,requireUser,login,register,bootstrapAdmin,createStaff,updateMonitorPermissions,setUserStatus,approveManager,deleteUser,isAdmin,isMonitor,canDeleteUsers,canViewUsers,canModerate,canManageUserStatus,audit,auditEntry,canActOn,refresh,levelFor,saveQuiz,logout};
 })();
 
 document.addEventListener("DOMContentLoaded",()=>{
